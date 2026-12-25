@@ -1,42 +1,51 @@
 # 06 — Mapear el KORG KP3 como Controlador MIDI en FL Studio
 
-Este es el núcleo de la guía: cómo descubrir **qué mensaje MIDI real envía cada control de tu KP3** y enlazarlo a cualquier parámetro del canal de YouTube o efectos en FL Studio.
+Este es el núcleo de la guía: qué mensajes envía realmente un **KORG KAOSS PAD KP3** en modo **`EXT.CTRL`**, cómo verificarlos en tu unidad y cómo enlazarlos a FL Studio (*Link to controller*).
 
-## Paso 1: Descubrir tus mensajes MIDI reales (sin adivinar)
+---
 
-Cada unidad puede tener asignaciones diferentes según la configuración guardada en el KP3. Usa el registro integrado de FL Studio:
+## Mapa real verificado en `KP3 Editor` (`EXT.CTRL`, `Pattern 1`)
 
-1. En FL Studio abre **`Options → Debugging log`**.
-2. Mueve un solo control físico del KP3 (por ejemplo, toca el **XY Pad** horizontalmente).
-3. Observa la línea que aparece en el log: te mostrará el **canal**, el tipo (**Control Change / Note**) y el **número exacto**.
-4. Anota cada resultado en la tabla de abajo.
+Datos leídos directamente de **`KP3 Editor → EXT.CTRL & GLOBAL → EXT.CTRL`** (archivo estructurado en [`hardware/kp3/midi-maps/kp3_ext_ctrl_pattern1.v1.json`](../../hardware/kp3/midi-maps/kp3_ext_ctrl_pattern1.v1.json)):
 
-## Paso 2: Enlazar el control a FL Studio (*Link to controller*)
-
-1. En FL Studio, coloca un efecto en el canal **"YouTube IN"** del Mixer (por ejemplo, un filtro como *Fruity Love Philter*, *Fruity Free Filter*, *Delay* o el propio fader de volumen).
-2. Haz **clic derecho** en la perilla o fader que quieras controlar → **`Link to controller...`**.
-3. Asegúrate de que **`Auto detect`** esté marcado.
-4. Toca/mueve el control físico del KP3 (ej. eje X del XY Pad, FX Depth o slider).
-5. La ventana se cerrará automáticamente y el parámetro responderá al movimiento del KP3.
-
-> **Truco para el XY Pad:** como tocar el pad suele enviar **X e Y al mismo tiempo**, si `Auto detect` captura el eje equivocado, desmarca *Auto detect*, elige el **Channel** y el **CC exacto** que anotaste en el *Debugging log*, y pulsa `Accept`.
-
-## Tabla de mapeo (por completar con tus lecturas reales)
-
-> **Nota:** los valores se dejan sin rellenar hasta confirmarlos directamente en tu KP3 con *Debugging log* para no publicar números incorrectos.
-
-| Control físico KP3 | Canal MIDI | Tipo (CC / Note) | Número | Uso sugerido en canal YouTube |
+| Control físico KP3 | Canal MIDI | Tipo | Valor real | Notas / Uso sugerido en `Youtube in` |
 |---|---|---|---|---|
-| Touch Pad — Eje X | *Por confirmar* | CC | *Por confirmar* | Cutoff de filtro / Panning |
-| Touch Pad — Eje Y | *Por confirmar* | CC | *Por confirmar* | Resonance / Wet de Delay o Reverb |
-| Touch Pad — On/Off | *Por confirmar* | CC | *Por confirmar* | Bypass / Mute del efecto |
-| FX Depth | *Por confirmar* | CC | *Por confirmar* | Mezcla Wet/Dry global |
-| Slider | *Por confirmar* | CC | *Por confirmar* | Volumen del canal YouTube |
-| Hold | *Por confirmar* | CC | *Por confirmar* | Congelar / activar Loop o Bypass |
+| **Program Memory `1`** | `1` | CC | **`#049`** | `Off: 0`, `On: 127`, `Toggle` (activar/desactivar efecto) |
+| **Program Memory `2`** | `1` | CC | **`#050`** | Botón asignable en FL Studio |
+| **Program Memory `3`** | `1` | CC | **`#051`** | Botón asignable en FL Studio |
+| **Program Memory `4`** | `1` | CC | **`#052`** | Botón asignable en FL Studio |
+| **Program Memory `5`** | `1` | CC | **`#053`** | Botón asignable en FL Studio |
+| **Program Memory `6`** | `1` | CC | **`#054`** | Botón asignable en FL Studio |
+| **Program Memory `7`** | `1` | CC | **`#055`** | Botón asignable en FL Studio |
+| **Program Memory `8`** | `1` | CC | **`#056`** | Botón asignable en FL Studio |
+| **`LEVEL` (Slider)** | `1` | CC | **`#093`** | Fader de volumen del canal `Youtube in` |
+| **`FX DEPTH`** | `1` | CC | **`#094`** | Mezcla Wet/Dry o Cutoff de filtro |
+| **`HOLD`** | `1` | CC | **`#095`** | Bypass / Freeze / Loop |
+| **Sample Bank `A`** | `1` | Note | **`C2`** | Disparar cue / mute / clip |
+| **Sample Bank `B`** | `1` | Note | **`C#2`** | Disparar cue / mute / clip |
+| **Sample Bank `C`** | `1` | Note | **`D2`** | Disparar cue / mute / clip |
+| **Sample Bank `D`** | `1` | Note | **`D#2`** | Disparar cue / mute / clip |
+| **Touch Pad (`Pad Assign` — Eje X / Y)** | `1` | CC | *Por confirmar* | Abrir `Pad Assign` en `KP3 Editor` o leer en `Debugging log` |
+| **Touch Pad (`Pad Touch` — On/Off)** | `1` | CC | *Por confirmar* | Abrir `Pad Touch` en `KP3 Editor` o leer en `Debugging log` |
 
-## Paso 3: Guardar tu mapa para otros usuarios
+---
 
-Cuando compruebes tu mapeo:
+## Paso 1: Activar el modo controlador en el KP3 físico
 
-- Guarda tus exportaciones/notas dentro de `hardware/kp3/midi-maps/` (por ejemplo: `kp3_flstudio_cc_map.v1.json`).
-- Actualiza la tabla superior y documenta en `05_FLStudio.md` qué plugins usaste.
+1. En `KP3 Editor`, tras revisar o editar tus asignaciones, pulsa **`TRANSMIT`**.
+2. **Cierra `KP3 Editor`** para liberar el puerto USB-MIDI en Windows.
+3. En el **KP3 físico**, mantén pulsado **`SHIFT`** y presiona **`PROGRAM MEMORY 8` (`EXT. CTRL`)**.
+   - *(Para salir después y volver al modo sampler normal, pulsa **`SHIFT`**.)*
+
+## Paso 2: Verificar tus mensajes en FL Studio (`Debugging log`)
+
+1. Abre **`Options → Debugging log`** en FL Studio.
+2. Mueve un solo control físico (por ejemplo, el XY Pad en eje X y luego en eje Y).
+3. Anota el **canal**, **tipo** (`CC` / `Note`) y **número exacto**.
+
+## Paso 3: Enlazar controles (*Link to controller*)
+
+1. En el canal **`Youtube in`** del Mixer, inserta un efecto (por ejemplo, *Fruity Free Filter* o *Fruity Love Philter*).
+2. Haz **clic derecho** en la perilla o fader → **`Link to controller...`**.
+3. Con **`Auto detect`** marcado, mueve el control físico del KP3 (ej. `LEVEL` → `CC #093` o `FX DEPTH` → `CC #094`).
+4. **Truco para el XY Pad:** como tocar el pad suele enviar **X e Y al mismo tiempo**, si `Auto detect` captura el eje equivocado, desmarca *Auto detect*, escribe el **Channel** y **CC** leídos en `Debugging log`, y pulsa **`Accept`**.

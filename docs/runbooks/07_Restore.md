@@ -31,3 +31,5 @@ Comprueba cabeceras binarias (`KP3F`, `FLhd`), checksums SHA-256, JSON del manif
 | Se escucha eco / audio duplicado | Monitoreo activo en Voicemeeter y FL Studio a la vez | Desactiva **A1** en la tira VAIO de Voicemeeter cuando monitorees desde FL Studio. |
 | Error al inicializar `Voicemeeter Virtual ASIO` | Control exclusivo activo en Windows | Desactiva el control exclusivo y reinicia `Menu → Restart Audio Engine` en Voicemeeter. |
 | Fallo en checksums de `verify.ps1` | Actualizaste `.flp`, `.kpa` o `.xml` | Si el cambio es intencional, ejecuta `./scripts/verify.ps1 -UpdateChecksums`. |
+| `CABLE Output` en rojo con `MME` | Nombre truncado / fallo al abrir en MME | Cambia **`Stereo Input 1`** a **`WDM: CABLE Output (VB-Audio Virtual Cable)`** y revisa [08_Field_Tests.md](08_Field_Tests.md). |
+| Bluetooth `P47` baja Voicemeeter a `44.1 kHz` | `P47` en `A1` fija el reloj a `44.1 kHz` | Pon **`Realtek` (`48 kHz`) en `A1`** y **`P47` en `A2`**; baja `Realtek` a `0` en `mmsys.cpl` (ver [08_Field_Tests.md](08_Field_Tests.md)). |

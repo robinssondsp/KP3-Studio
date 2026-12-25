@@ -5,6 +5,8 @@ Todos los cambios relevantes de **KP3-Studio** se documentan siguiendo [Keep a C
 ## [2.0.0-alpha.1] - Unreleased (rama `refactor/v2-foundation`)
 
 ### Added
+- Registro real de pruebas y complicaciones encontradas (`docs/runbooks/08_Field_Tests.md`): `Status: Disabled` → `Open` (`48000 Hz`, `32ms`), `Voicemeeter Standard` vs `AUX Input` en Windows, `WDM` resolviendo `CABLE Output` en rojo bajo `MME`, reloj `48 kHz` en `A1` + salida Bluetooth `Headphones (P47)` en `A2`, y `M` de `MAIN OUT`.
+- Mapa MIDI real verificado desde `KP3 Editor` (`EXT.CTRL`, `Pattern 1`, Canal 1): `hardware/kp3/midi-maps/kp3_ext_ctrl_pattern1.v1.json` (`CC #049–#056`, `#093–#095`, notas `C2–D#2`).
 - Enfoque redefinido como **guía práctica para convertir el KORG KAOSS PAD KP3 en controlador MIDI dentro de FL Studio**, integrando el canal de **YouTube** vía Voicemeeter en modo **solo laptop** (con perfil opcional **TV LG HDMI**).
 - Guía paso a paso estructurada (`docs/guides/01_Hardware.md` a `06_MIDI.md`) y runbook de restauración/troubleshooting (`docs/runbooks/07_Restore.md`), incluyendo flujo con `Debugging log` y *Link to controller*.
 - Diagrama **Mermaid** que separa explícitamente la **ruta de audio (48 kHz)** y la **ruta de control MIDI (USB)** (`docs/architecture/pipeline.md`).

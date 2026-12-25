@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "device": "KORG KAOSS PAD KP3",
+  "source": "KP3 Editor - EXT.CTRL & GLOBAL -> EXT.CTRL (Pattern 1)",
+  "verifiedDate": "2026-12-25",
+  "hardwareEnterCommand": "SHIFT + PROGRAM MEMORY 8 (EXT. CTRL)",
+  "hardwareExitCommand": "SHIFT",
+  "midiChannel": 1,
+  "controls": [
+    { "name": "Program Memory 1", "assignType": "CC", "channel": 1, "number": 49, "offValue": 0, "onValue": 127, "switchType": "Toggle", "verified": true },
+    { "name": "Program Memory 2", "assignType": "CC", "channel": 1, "number": 50, "verified": true },
+    { "name": "Program Memory 3", "assignType": "CC", "channel": 1, "number": 51, "verified": true },
+    { "name": "Program Memory 4", "assignType": "CC", "channel": 1, "number": 52, "verified": true },
+    { "name": "Program Memory 5", "assignType": "CC", "channel": 1, "number": 53, "verified": true },
+    { "name": "Program Memory 6", "assignType": "CC", "channel": 1, "number": 54, "verified": true },
+    { "name": "Program Memory 7", "assignType": "CC", "channel": 1, "number": 55, "verified": true },
+    { "name": "Program Memory 8", "assignType": "CC", "channel": 1, "number": 56, "verified": true },
+    { "name": "LEVEL (Slider)", "assignType": "CC", "channel": 1, "number": 93, "verified": true },
+    { "name": "FX DEPTH", "assignType": "CC", "channel": 1, "number": 94, "verified": true },
+    { "name": "HOLD", "assignType": "CC", "channel": 1, "number": 95, "verified": true },
+    { "name": "Sample Bank A", "assignType": "Note", "channel": 1, "note": "C2", "verified": true },
+    { "name": "Sample Bank B", "assignType": "Note", "channel": 1, "note": "C#2", "verified": true },
+    { "name": "Sample Bank C", "assignType": "Note", "channel": 1, "note": "D2", "verified": true },
+    { "name": "Sample Bank D", "assignType": "Note", "channel": 1, "note": "D#2", "verified": true }
+  ],
+  "pendingControls": [
+    { "name": "Touch Pad (Pad Assign — Eje X / Eje Y)", "assignType": "CC", "status": "pending-verification" },
+    { "name": "Touch Pad (Pad Touch — On/Off)", "assignType": "CC", "status": "pending-verification" }
+  ]
+}

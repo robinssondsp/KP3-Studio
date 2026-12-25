@@ -24,16 +24,19 @@ Esta guía **no** busca diseñar un estudio de producción completo. Está hecha
 
 ```mermaid
 flowchart LR
-    subgraph Audio["Ruta de audio (48 kHz)"]
-        YT["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)"]
-        VAIO --> ASIO["Voicemeeter Virtual ASIO"]
-        ASIO --> MIX["FL Studio 25.2 (Mixer)"]
-        MIX --> OUT["Altavoces / Auriculares del Laptop"]
-        OUT -.->|"Opcional (HDMI)"| TV["TV LG (Intel Display Audio)"]
+    subgraph Audio["Ruta de audio sin eco (48 kHz)"]
+        YT["Windows / YouTube"] --> CI["CABLE Input<br/>(VB-Audio Virtual Cable)"]
+        CI --> SI1["Voicemeeter Standard<br/>Stereo Input 1 (WDM, B ON / A OFF)"]
+        SI1 --> ASIO["Voicemeeter Virtual ASIO<br/>Status: Open 48 kHz"]
+        ASIO --> MIX["FL Studio 25.2<br/>Mixer: Youtube in -> Master"]
+        MIX --> VI["Voicemeeter Standard<br/>VIRTUAL INPUT (A ON / B OFF)"]
+        VI --> A1["A1: Realtek (MME, 48 kHz)<br/>Reloj maestro"]
+        VI --> A2["A2: Headphones P47 (MME)<br/>Salida Bluetooth"]
+        A1 -.->|"Opcional (HDMI)"| TV["TV LG (Intel Display Audio)"]
     end
 
     subgraph Control["Ruta de control MIDI (USB)"]
-        KP3["KORG KAOSS PAD KP3"] -->|"USB MIDI (XY Pad / botones / fader)"| MIDI["FL Studio MIDI Settings<br/>& Link to Controller"]
+        KP3["KORG KP3 (EXT.CTRL)<br/>SHIFT + PROG 8"] -->|"CC #049-#056, #093-#095<br/>Notas C2-D#2 (+ XY Pad)"| MIDI["FL Studio MIDI Settings<br/>& Link to Controller"]
         MIDI --> MIX
     end
 ```
@@ -53,6 +56,7 @@ Sigue la guía en orden para dejar funcionando YouTube + FL Studio + KP3 como co
 5. **[Configurar FL Studio](docs/guides/05_FLStudio.md)** — `Voicemeeter Virtual ASIO`, canal de YouTube en el Mixer y habilitación MIDI.
 6. **[Mapear el KP3 como controlador MIDI](docs/guides/06_MIDI.md)** — cómo leer tus mensajes MIDI reales en FL Studio (`Debugging log`), usar *Link to controller* y documentar tu mapa.
 7. **[Restauración y solución de problemas](docs/runbooks/07_Restore.md)** — fallos comunes al mapear el KP3 o traer YouTube.
+8. **[Registro de pruebas reales y complicaciones](docs/runbooks/08_Field_Tests.md)** — bitácora completa de nuestra puesta en marcha real (`Status: Disabled`, `WDM` vs `MME`, Bluetooth `44.1 kHz`, Mute `M` de `MAIN OUT`, etc.).
 
 ---
 
@@ -60,11 +64,13 @@ Sigue la guía en orden para dejar funcionando YouTube + FL Studio + KP3 como co
 
 | Estado | Paso / Recurso | Detalle |
 |---|---|---|
-| ✅ | Audio de YouTube → Voicemeeter → FL Studio (**48 kHz**) | Pipeline documentado para laptop |
-| ✅ | Driver KORG USB-MIDI y `RECEIVE` en KP3 Editor | Verificado en la base v1 |
+| ✅ | Audio YouTube → `WDM: CABLE Output` → Voicemeeter Standard → FL Studio (**`Status: Open` 48 kHz**) | Verificado en [docs/runbooks/08_Field_Tests.md](docs/runbooks/08_Field_Tests.md) |
+| ✅ | Driver KORG USB-MIDI, `KP3 Editor` (`RECEIVE`/`TRANSMIT`) y FL Studio MIDI | Verificado |
+| ✅ | Mapa real `EXT.CTRL` (`CC #049–#056`, `#093–#095`, `C2–D#2`) | [hardware/kp3/midi-maps/kp3_ext_ctrl_pattern1.v1.json](hardware/kp3/midi-maps/kp3_ext_ctrl_pattern1.v1.json) |
+| ✅ | Salida Bluetooth `Headphones (P47)` en `A2` manteniendo `A1` en `48 kHz` | [docs/guides/03_Voicemeeter.md](docs/guides/03_Voicemeeter.md) |
 | ✅ | Respaldo `.kpa` (`KP3F`) y plantilla `.flp` (`25.2.5.5319`) | Protegidos con SHA-256 en [manifests/checksums.sha256](manifests/checksums.sha256) |
-| 🔄 | Mapeo MIDI real verificado control por control | Tabla lista para completar en [docs/guides/06_MIDI.md](docs/guides/06_MIDI.md) |
-| 🔄 | Exportación de perfil Voicemeeter solo laptop | Pendiente guardar `laptop-default.xml` ([config/voicemeeter/README.md](config/voicemeeter/README.md)) |
+| 🔄 | Lectura exacta de `Pad Assign` (X/Y) y `Pad Touch` en `KP3 Editor` / `Debugging log` | Pendiente en [docs/guides/06_MIDI.md](docs/guides/06_MIDI.md) |
+| 🔄 | Exportación del perfil Voicemeeter Standard funcional (`laptop-cable-bt-p47.xml`) | Pendiente en [config/voicemeeter/README.md](config/voicemeeter/README.md) |
 | 🟡 | Perfil opcional **TV LG (HDMI)** | Conservado en [config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml](config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) |
 
 ---
