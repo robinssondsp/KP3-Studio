@@ -1,229 +1,125 @@
 <p align="center">
-  <img src="assets/banner/banner-kp3studio-v1.png" alt="KP3 Studio Banner" width="100%">
+  <img src="docs/assets/banner-kp3studio.jpg" alt="KP3 Studio Banner" width="100%">
 </p>
 
+# KP3-Studio
 
-          Windows → YouTube → FL Studio → KP3
-> Repositorio oficial del estudio de producción basado en **KORG KAOSS PAD KP3**.
+> Entorno de producción musical reproducible y versionado en Windows: **Solo Laptop (YouTube → Voicemeeter → FL Studio) + KORG KAOSS PAD KP3 (MIDI)**, con opción de escalar a **TV LG (HDMI)**.
 
----
-<p align="center">
-  <img src="assets/banner/roadmap.png"
-       alt="Roadmap General de KP3 Studio"
-       width="100%">
-</p>
-
-Windows → YouTube → Voicemeeter → FL Studio → KP3 → Recording
-
-> **Versión:** `v1.0`
->
-> **Hito del proyecto:** Pipeline de Audio Digital Estable
+**Versión actual:** `2.0.0-alpha.1` (`refactor/v2-foundation`) · **Respaldo previo:** tag `v1-archive`
 
 ---
 
-# Descripción General
+## Arquitectura actual (Modo Solo Laptop)
 
-**KP3 Studio** es un proyecto de investigación y desarrollo orientado a construir un entorno de producción musical híbrido, estable, reproducible y completamente documentado utilizando **Windows**, **Voicemeeter**, **FL Studio** y posteriormente **KORG KAOSS PAD KP3**.
+```mermaid
+flowchart LR
+    WIN["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)<br/>48 kHz"]
+    VAIO --> ASIO["Voicemeeter Virtual ASIO"]
+    ASIO --> FL["FL Studio 25.2<br/>Mixer & Routing"]
+    FL --> OUT["Altavoces / Auriculares<br/>del Laptop (Realtek)"]
 
-La filosofía del proyecto consiste en documentar cada etapa del desarrollo como una versión independiente, permitiendo reconstruir el estudio completo desde cero en cualquier momento.
+    KP3["KORG KAOSS PAD KP3<br/>(USB MIDI)"] <-->|"MIDI CC / XY Pad / Sync"| FL
 
-La **Versión 1.0** representa el primer hito técnico del proyecto.
-
-El objetivo principal de esta versión no fue integrar hardware externo, sino establecer una infraestructura de audio digital confiable que permita transportar el audio del sistema operativo hasta el Mixer de FL Studio en tiempo real.
-
-Esta arquitectura servirá como base para todas las versiones futuras.
-
----
-
-# Objetivo de la Versión 1.0
-
-Diseñar, implementar y validar un flujo de audio estable capaz de transportar el sonido generado por aplicaciones de Windows (YouTube) hacia el Mixer de FL Studio utilizando **Voicemeeter Virtual ASIO**.
-
----
-
-# Arquitectura Implementada
-
-<p align="center">
-  <img src="assets/diagrams/Pipeline_v1.0.png"
-       alt="Pipeline de Audio Digital v1.0"<p align="center">  
-</p>
-
-</p>
-
-**Descripción del flujo:**
-
-1. **Windows / YouTube:** fuentes de audio del sistema.
-2. **Voicemeeter Input (VAIO):** recibe el audio generado por Windows mediante el dispositivo virtual de entrada.
-3. **Voicemeeter Virtual ASIO:** transporta el audio con baja latencia hacia FL Studio.
-4. **FL Studio (Mixer):** recibe, monitorea y procesa el audio en tiempo real.
-5. **Salida:** reproducción mediante los altavoces configurados y preparación para futuras etapas de grabación y exportación.
-
----
-
-
----
-
-# Componentes Validados
-
-| Estado | Componente |
-|---------|------------|
-| ✅ | Configuración de audio de Windows |
-| ✅ | Reproducción de YouTube |
-| ✅ | Voicemeeter Input |
-| ✅ | Salida física Realtek |
-| ✅ | Voicemeeter Virtual ASIO |
-| ✅ | Comunicación con FL Studio |
-| ✅ | Entrada del Mixer |
-| ✅ | Monitoreo en tiempo real |
-| ✅ | Frecuencia unificada de 48 kHz |
-
----
-
-# Desafíos Técnicos Superados
-
-Durante el desarrollo de esta versión se resolvieron distintos problemas relacionados con la comunicación entre aplicaciones de audio.
-
-## Conflictos entre Controladores ASIO
-
-Se evaluaron diferentes controladores hasta determinar que **Voicemeeter Virtual ASIO** ofrecía la comunicación más estable entre Windows y FL Studio.
-
----
-
-## Sincronización de Frecuencia
-
-Se unificó la frecuencia de muestreo de:
-
-- Windows
-- Voicemeeter
-- FL Studio
-
-estableciendo **48 kHz** como estándar del proyecto y eliminando conflictos de inicialización.
-
----
-
-## Enrutamiento de Audio
-
-Se configuró Windows para utilizar como dispositivo de reproducción predeterminado:
-
-```
-Voicemeeter Input (VB-Audio Voicemeeter VAIO)
+    OUT -.->|"Perfil opcional (HDMI)"| TV["TV LG<br/>(Intel Display Audio)"]
 ```
 
-permitiendo que cualquier aplicación del sistema pueda ser enviada directamente al Mixer de FL Studio.
-
----
-# Arquitectura Final
-
-<p align="center">
-  <img src="assets/banner/Arquitecturafinal.png"
-       alt="Arquitectura Final del Pipeline de Audio"
-       width="100%">
-</p>
+Detalle completo y evolución en [docs/architecture/pipeline.md](docs/architecture/pipeline.md).
 
 ---
 
-# Estructura del Proyecto
+## Estado de componentes
+
+| Estado | Componente | Referencia |
+|---|---|---|
+| ✅ | Estándar de audio **48 kHz** (Windows / Voicemeeter / FL Studio) | [config/windows/audio-baseline.md](config/windows/audio-baseline.md) |
+| ✅ | Flujo digital YouTube → Voicemeeter Virtual ASIO → FL Studio | [docs/guides/03_Voicemeeter.md](docs/guides/03_Voicemeeter.md) |
+| ✅ | Driver KORG USB-MIDI y `RECEIVE` en KP3 Editor verificados | [docs/guides/04_KP3.md](docs/guides/04_KP3.md) |
+| ✅ | Backup KP3 (`KP3F`) y plantilla FL Studio `25.2.5.5319` (`FLhd`) verificados | [manifests/studio.manifest.json](manifests/studio.manifest.json) |
+| 🔄 | Exportación del perfil Voicemeeter **solo laptop** (`laptop-default.xml`) | [config/voicemeeter/README.md](config/voicemeeter/README.md) |
+| 🔄 | Mapeo MIDI real del KP3 (XY Pad, FX Depth, Hold) | [docs/guides/06_MIDI.md](docs/guides/06_MIDI.md) |
+| 🟡 | Perfil opcional **TV LG (HDMI)** conservado y documentado | [config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml](config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) |
+| ⏳ | Enrutamiento de audio Send/Return hacia KP3 (v3.0) | [docs/architecture/pipeline.md](docs/architecture/pipeline.md) |
+
+---
+
+## Estructura del repositorio
 
 ```text
 KP3-Studio/
-│
-├── backups/
-│   ├── kp3/
-│   └── voicemeeter/
-│
-├── docs/
-│   ├── 01_Hardware.md
-│   ├── 02_Windows.md
-│   ├── 03_Voicemeeter.md
-│   ├── 04_KP3.md
-│   ├── 05_FLStudio.md
-│   ├── 06_MIDI.md
-│   └── 07_Restore.md
-│
-├── templates/
+├── .github/workflows/ci.yml           # CI: integridad, PSScriptAnalyzer, Pester, markdownlint
+├── config/
+│   ├── voicemeeter/                   # README + profiles/ (hdmi-lg-tv.v0.1.xml y futuro laptop-default.xml)
+│   └── windows/                       # Configuración base de audio 48 kHz
+├── hardware/
+│   └── kp3/
+│       ├── backups/                   # KP3_Backup_2026-07-05.kp3.kpa
+│       └── midi-maps/                 # Futuros mapeos MIDI del KP3
+├── daw/
 │   └── flstudio/
-│       └── KP3_Master_Template_v0.1/
-│           ├── KP3_Master_Template_v0.1.flp
-│           └── Audio/
-│
+│       └── templates/                 # KP3_Master_Template_v0.1.flp
+├── docs/
+│   ├── architecture/                  # Diagramas Mermaid y decisiones de diseño
+│   ├── guides/                        # Guías 01_Hardware .. 06_MIDI
+│   ├── runbooks/                      # 07_Restore y troubleshooting
+│   └── assets/                        # Banner y roadmap optimizados
+├── manifests/
+│   ├── studio.manifest.json           # Inventario versionado del estudio
+│   └── checksums.sha256               # Integridad SHA-256 de activos binarios/config
+├── scripts/
+│   ├── verify.ps1                     # Verificación de integridad, cabeceras, enlaces e imágenes
+│   ├── backup.ps1                     # Respaldo controlado hacia una carpeta de destino
+│   └── restore.ps1                    # Restauración segura (dry-run por defecto)
+├── tests/
+│   └── Studio.Integrity.Tests.ps1     # Suite Pester 5
 ├── CHANGELOG.md
-├── README.md
-└── .gitignore
+├── CONTRIBUTING.md
+└── README.md
 ```
 
 ---
 
-# Alcance de la Versión
+## Inicio rápido y verificación
 
-La **Versión 1.0** se concentra exclusivamente en la construcción de una infraestructura de transporte de audio digital.
+Requisitos locales: **Windows**, **PowerShell 7 (`pwsh`)** y **Git**.
 
-En esta etapa aún no se implementa el procesamiento mediante hardware externo.
+```powershell
+# Verificar integridad de archivos, cabeceras binarias, checksums, enlaces e imágenes
+./scripts/verify.ps1
 
-Su finalidad es proporcionar una plataforma sólida sobre la cual desarrollar las siguientes versiones del proyecto.
+# Simular una restauración segura (sin modificar archivos)
+./scripts/restore.ps1 -TargetDir "$env:USERPROFILE\Documents\KP3-Studio-Restore"
 
----
-
-# Hoja de Ruta
-
-## ✅ Versión 1.0 — Pipeline de Audio Digital
-
-- Configuración de Windows
-- Configuración de Voicemeeter
-- Integración con FL Studio
-- Monitoreo en tiempo real
-- Pipeline de audio estable
+# Simular un respaldo de los activos del estudio
+./scripts/backup.ps1 -DestinationDir "$env:USERPROFILE\Documents\KP3-Studio-Backup"
+```
 
 ---
 
-## 🔄 Versión 2.0 — Integración del KORG KP3
+## Hoja de ruta
 
-Objetivos previstos:
+<p align="center">
+  <img src="docs/assets/roadmap.jpg" alt="Roadmap General de KP3 Studio" width="100%">
+</p>
 
-- Enrutamiento Send / Return
-- Procesamiento mediante KP3
-- Integración con el Mixer
-- Grabación del audio procesado
-
----
-
-## 🔄 Versión 3.0 — Automatización MIDI
-
-Objetivos previstos:
-
-- Mapeo completo del KP3
-- Automatización del XY Pad
-- Control MIDI bidireccional
-- Plantilla MIDI definitiva
+> La imagen superior refleja la visión original (`v1-archive`). La secuencia operativa actual prioriza primero **solo laptop + mapeo MIDI del KP3** (v2.x) antes de incorporar hardware de audio externo (v3.0).
 
 ---
 
-## 🔄 Versión 4.0 — Estudio de Producción
+## Documentación
 
-Objetivos previstos:
-
-- Plantilla maestra definitiva
-- Flujo completo de producción
-- Restauración automática
-- Documentación integral del estudio
-
----
-
-# Tecnologías
-
-- Windows
-- YouTube
-- Voicemeeter
-- Voicemeeter Virtual ASIO
-- FL Studio
-- Git
-- GitHub
+- [Guía de hardware](docs/guides/01_Hardware.md)
+- [Configuración Windows](docs/guides/02_Windows.md)
+- [Voicemeeter y perfiles (Laptop / TV LG)](docs/guides/03_Voicemeeter.md)
+- [KORG KAOSS PAD KP3](docs/guides/04_KP3.md)
+- [FL Studio](docs/guides/05_FLStudio.md)
+- [Mapeo MIDI](docs/guides/06_MIDI.md)
+- [Runbook de restauración](docs/runbooks/07_Restore.md)
+- [Guía de contribución](CONTRIBUTING.md)
+- [Historial de cambios](CHANGELOG.md)
 
 ---
 
-# Estado del Proyecto
+## Autor
 
-## ✅ Hito Técnico Alcanzado
-
-> **La Versión 1.0 establece exitosamente un pipeline de audio digital estable desde aplicaciones de Windows hasta el Mixer de FL Studio.**
-
-Este logro constituye la base técnica sobre la cual se desarrollarán todas las funcionalidades futuras de **KP3 Studio**.
+**Robinsson De Sousa Pérez** — Uruguay

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "KP3-Studio",
+  "version": "2.0.0-alpha.1",
+  "archiveTag": "v1-archive",
+  "mode": "laptop-first",
+  "sampleRateHz": 48000,
+  "audioRouting": {
+    "source": "Windows / YouTube",
+    "virtualInput": "Voicemeeter Input (VB-Audio Voicemeeter VAIO)",
+    "asioBridge": "Voicemeeter Virtual ASIO",
+    "daw": "FL Studio",
+    "dawVersion": "25.2.5.5319",
+    "primaryOutput": "Laptop speakers / headphones (Realtek)",
+    "optionalOutputs": [
+      {
+        "id": "hdmi-lg-tv",
+        "device": "LG TV (Intel(R) Display Audio)",
+        "profilePath": "config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml",
+        "status": "legacy-optional"
+      }
+    ]
+  },
+  "hardware": {
+    "device": "KORG KAOSS PAD KP3",
+    "connection": "USB MIDI (KP3 Editor verified)",
+    "backupPath": "hardware/kp3/backups/KP3_Backup_2026-07-05.kp3.kpa",
+    "midiMapsDir": "hardware/kp3/midi-maps"
+  },
+  "protectedAssets": [
+    {
+      "path": "hardware/kp3/backups/KP3_Backup_2026-07-05.kp3.kpa",
+      "kind": "kp3-backup",
+      "magicAscii": "KP3F"
+    },
+    {
+      "path": "daw/flstudio/templates/KP3_Master_Template_v0.1.flp",
+      "kind": "flstudio-template",
+      "magicAscii": "FLhd"
+    },
+    {
+      "path": "config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml",
+      "kind": "voicemeeter-profile"
+    }
+  ],
+  "imageBudgetKB": 500
+}
