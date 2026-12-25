@@ -2,44 +2,70 @@
   <img src="docs/assets/banner-kp3studio.jpg" alt="KP3 Studio Banner" width="100%">
 </p>
 
-# KP3-Studio
+# KP3-Studio — Guía KP3 como Controlador MIDI en FL Studio
 
-> Entorno de producción musical reproducible y versionado en Windows: **Solo Laptop (YouTube → Voicemeeter → FL Studio) + KORG KAOSS PAD KP3 (MIDI)**, con opción de escalar a **TV LG (HDMI)**.
+> Guía práctica y documentada para **convertir tu KORG KAOSS PAD KP3 en un controlador MIDI para FL Studio**, trayendo el audio de **YouTube** al Mixer en tiempo real desde un **laptop con Windows** (con opción de escalar la salida a **TV LG por HDMI**).
 
-**Versión actual:** `2.0.0-alpha.1` (`refactor/v2-foundation`) · **Respaldo previo:** tag `v1-archive`
+**Versión:** `2.0.0-alpha.1` (`refactor/v2-foundation`) · **Archivo histórico:** tag `v1-archive`
 
 ---
 
-## Arquitectura actual (Modo Solo Laptop)
+## ¿Para quién es esta guía?
+
+Esta guía **no** busca diseñar un estudio de producción completo. Está hecha específicamente para personas que:
+
+- Ya tienen un **KORG KAOSS PAD KP3**, pero todavía no han logrado **mapearlo como controlador MIDI en FL Studio**.
+- Quieren **usar el canal de YouTube** (beats, pistas de referencia, stems o jams) dentro del Mixer de FL Studio para controlarlo y procesarlo en vivo desde el KP3.
+- Quieren empezar **solo con un laptop y cable USB**, sin comprar una interfaz de audio externa.
+
+---
+
+## Cómo funciona (Audio + Control MIDI)
 
 ```mermaid
 flowchart LR
-    WIN["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)<br/>48 kHz"]
-    VAIO --> ASIO["Voicemeeter Virtual ASIO"]
-    ASIO --> FL["FL Studio 25.2<br/>Mixer & Routing"]
-    FL --> OUT["Altavoces / Auriculares<br/>del Laptop (Realtek)"]
+    subgraph Audio["Ruta de audio (48 kHz)"]
+        YT["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)"]
+        VAIO --> ASIO["Voicemeeter Virtual ASIO"]
+        ASIO --> MIX["FL Studio 25.2 (Mixer)"]
+        MIX --> OUT["Altavoces / Auriculares del Laptop"]
+        OUT -.->|"Opcional (HDMI)"| TV["TV LG (Intel Display Audio)"]
+    end
 
-    KP3["KORG KAOSS PAD KP3<br/>(USB MIDI)"] <-->|"MIDI CC / XY Pad / Sync"| FL
-
-    OUT -.->|"Perfil opcional (HDMI)"| TV["TV LG<br/>(Intel Display Audio)"]
+    subgraph Control["Ruta de control MIDI (USB)"]
+        KP3["KORG KAOSS PAD KP3"] -->|"USB MIDI (XY Pad / botones / fader)"| MIDI["FL Studio MIDI Settings<br/>& Link to Controller"]
+        MIDI --> MIX
+    end
 ```
 
-Detalle completo y evolución en [docs/architecture/pipeline.md](docs/architecture/pipeline.md).
+Detalle técnico completo en [docs/architecture/pipeline.md](docs/architecture/pipeline.md).
 
 ---
 
-## Estado de componentes
+## Ruta de lectura paso a paso
 
-| Estado | Componente | Referencia |
+Sigue la guía en orden para dejar funcionando YouTube + FL Studio + KP3 como controlador:
+
+1. **[Hardware y requisitos](docs/guides/01_Hardware.md)** — qué necesitas en modo solo laptop (y qué es opcional para TV LG).
+2. **[Preparar Windows y driver KORG](docs/guides/02_Windows.md)** — frecuencia **48 kHz**, dispositivo predeterminado y USB-MIDI.
+3. **[Enrutar YouTube con Voicemeeter](docs/guides/03_Voicemeeter.md)** — enviar YouTube hacia FL Studio sin latencia excesiva.
+4. **[Preparar y respaldar tu KP3](docs/guides/04_KP3.md)** — verificar conexión con `KP3 Editor` y proteger tu `.kpa` antes de mapear.
+5. **[Configurar FL Studio](docs/guides/05_FLStudio.md)** — `Voicemeeter Virtual ASIO`, canal de YouTube en el Mixer y habilitación MIDI.
+6. **[Mapear el KP3 como controlador MIDI](docs/guides/06_MIDI.md)** — cómo leer tus mensajes MIDI reales en FL Studio (`Debugging log`), usar *Link to controller* y documentar tu mapa.
+7. **[Restauración y solución de problemas](docs/runbooks/07_Restore.md)** — fallos comunes al mapear el KP3 o traer YouTube.
+
+---
+
+## Estado actual de la guía
+
+| Estado | Paso / Recurso | Detalle |
 |---|---|---|
-| ✅ | Estándar de audio **48 kHz** (Windows / Voicemeeter / FL Studio) | [config/windows/audio-baseline.md](config/windows/audio-baseline.md) |
-| ✅ | Flujo digital YouTube → Voicemeeter Virtual ASIO → FL Studio | [docs/guides/03_Voicemeeter.md](docs/guides/03_Voicemeeter.md) |
-| ✅ | Driver KORG USB-MIDI y `RECEIVE` en KP3 Editor verificados | [docs/guides/04_KP3.md](docs/guides/04_KP3.md) |
-| ✅ | Backup KP3 (`KP3F`) y plantilla FL Studio `25.2.5.5319` (`FLhd`) verificados | [manifests/studio.manifest.json](manifests/studio.manifest.json) |
-| 🔄 | Exportación del perfil Voicemeeter **solo laptop** (`laptop-default.xml`) | [config/voicemeeter/README.md](config/voicemeeter/README.md) |
-| 🔄 | Mapeo MIDI real del KP3 (XY Pad, FX Depth, Hold) | [docs/guides/06_MIDI.md](docs/guides/06_MIDI.md) |
-| 🟡 | Perfil opcional **TV LG (HDMI)** conservado y documentado | [config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml](config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) |
-| ⏳ | Enrutamiento de audio Send/Return hacia KP3 (v3.0) | [docs/architecture/pipeline.md](docs/architecture/pipeline.md) |
+| ✅ | Audio de YouTube → Voicemeeter → FL Studio (**48 kHz**) | Pipeline documentado para laptop |
+| ✅ | Driver KORG USB-MIDI y `RECEIVE` en KP3 Editor | Verificado en la base v1 |
+| ✅ | Respaldo `.kpa` (`KP3F`) y plantilla `.flp` (`25.2.5.5319`) | Protegidos con SHA-256 en [manifests/checksums.sha256](manifests/checksums.sha256) |
+| 🔄 | Mapeo MIDI real verificado control por control | Tabla lista para completar en [docs/guides/06_MIDI.md](docs/guides/06_MIDI.md) |
+| 🔄 | Exportación de perfil Voicemeeter solo laptop | Pendiente guardar `laptop-default.xml` ([config/voicemeeter/README.md](config/voicemeeter/README.md)) |
+| 🟡 | Perfil opcional **TV LG (HDMI)** | Conservado en [config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml](config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) |
 
 ---
 
@@ -47,31 +73,31 @@ Detalle completo y evolución en [docs/architecture/pipeline.md](docs/architectu
 
 ```text
 KP3-Studio/
-├── .github/workflows/ci.yml           # CI: integridad, PSScriptAnalyzer, Pester, markdownlint
+├── .github/workflows/ci.yml           # Validación automática (integridad, scripts y Markdown)
 ├── config/
-│   ├── voicemeeter/                   # README + profiles/ (hdmi-lg-tv.v0.1.xml y futuro laptop-default.xml)
-│   └── windows/                       # Configuración base de audio 48 kHz
+│   ├── voicemeeter/                   # README + profiles/ (opcional hdmi-lg-tv.v0.1.xml)
+│   └── windows/                       # Checklist base de audio 48 kHz
 ├── hardware/
 │   └── kp3/
 │       ├── backups/                   # KP3_Backup_2026-07-05.kp3.kpa
-│       └── midi-maps/                 # Futuros mapeos MIDI del KP3
+│       └── midi-maps/                 # Tus futuros mapeos y presets MIDI del KP3
 ├── daw/
 │   └── flstudio/
 │       └── templates/                 # KP3_Master_Template_v0.1.flp
 ├── docs/
-│   ├── architecture/                  # Diagramas Mermaid y decisiones de diseño
-│   ├── guides/                        # Guías 01_Hardware .. 06_MIDI
+│   ├── architecture/                  # Diagrama Mermaid de audio + control MIDI
+│   ├── guides/                        # Guía paso a paso (01_Hardware .. 06_MIDI)
 │   ├── runbooks/                      # 07_Restore y troubleshooting
-│   └── assets/                        # Banner y roadmap optimizados
+│   └── assets/                        # Banner optimizado
 ├── manifests/
-│   ├── studio.manifest.json           # Inventario versionado del estudio
-│   └── checksums.sha256               # Integridad SHA-256 de activos binarios/config
+│   ├── studio.manifest.json           # Metadatos y activos protegidos
+│   └── checksums.sha256               # Integridad SHA-256
 ├── scripts/
-│   ├── verify.ps1                     # Verificación de integridad, cabeceras, enlaces e imágenes
-│   ├── backup.ps1                     # Respaldo controlado hacia una carpeta de destino
+│   ├── verify.ps1                     # Valida cabeceras, checksums, XML, enlaces e imágenes
+│   ├── backup.ps1                     # Copia de seguridad (dry-run por defecto)
 │   └── restore.ps1                    # Restauración segura (dry-run por defecto)
 ├── tests/
-│   └── Studio.Integrity.Tests.ps1     # Suite Pester 5
+│   └── Studio.Integrity.Tests.ps1     # Pruebas Pester 5
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── README.md
@@ -79,47 +105,19 @@ KP3-Studio/
 
 ---
 
-## Inicio rápido y verificación
+## Verificación rápida
 
-Requisitos locales: **Windows**, **PowerShell 7 (`pwsh`)** y **Git**.
+En PowerShell 7 desde la raíz del repositorio:
 
 ```powershell
-# Verificar integridad de archivos, cabeceras binarias, checksums, enlaces e imágenes
 ./scripts/verify.ps1
-
-# Simular una restauración segura (sin modificar archivos)
-./scripts/restore.ps1 -TargetDir "$env:USERPROFILE\Documents\KP3-Studio-Restore"
-
-# Simular un respaldo de los activos del estudio
-./scripts/backup.ps1 -DestinationDir "$env:USERPROFILE\Documents\KP3-Studio-Backup"
 ```
 
 ---
 
-## Hoja de ruta
+## Contribuciones y referencias
 
-<p align="center">
-  <img src="docs/assets/roadmap.jpg" alt="Roadmap General de KP3 Studio" width="100%">
-</p>
+Si tienes un **KP3** y ya probaste mapeos específicos (canal MIDI, CC del XY Pad, botones o scripts para FL Studio), revisa [CONTRIBUTING.md](CONTRIBUTING.md) para compartir tus hallazgos y ayudar a otros usuarios.
 
-> La imagen superior refleja la visión original (`v1-archive`). La secuencia operativa actual prioriza primero **solo laptop + mapeo MIDI del KP3** (v2.x) antes de incorporar hardware de audio externo (v3.0).
-
----
-
-## Documentación
-
-- [Guía de hardware](docs/guides/01_Hardware.md)
-- [Configuración Windows](docs/guides/02_Windows.md)
-- [Voicemeeter y perfiles (Laptop / TV LG)](docs/guides/03_Voicemeeter.md)
-- [KORG KAOSS PAD KP3](docs/guides/04_KP3.md)
-- [FL Studio](docs/guides/05_FLStudio.md)
-- [Mapeo MIDI](docs/guides/06_MIDI.md)
-- [Runbook de restauración](docs/runbooks/07_Restore.md)
-- [Guía de contribución](CONTRIBUTING.md)
 - [Historial de cambios](CHANGELOG.md)
-
----
-
-## Autor
-
-**Robinsson De Sousa Pérez** — Uruguay
+- **Autor:** Robinsson De Sousa Pérez — Uruguay

@@ -1,30 +1,42 @@
-# 06 — Mapeo MIDI (KP3 ↔ FL Studio)
+# 06 — Mapear el KORG KP3 como Controlador MIDI en FL Studio
 
-## Objetivo
+Este es el núcleo de la guía: cómo descubrir **qué mensaje MIDI real envía cada control de tu KP3** y enlazarlo a cualquier parámetro del canal de YouTube o efectos en FL Studio.
 
-Centralizar el mapeo MIDI del **KORG KAOSS PAD KP3** en FL Studio para controlar efectos, mezcla y automatizaciones desde el **XY Pad**, botones y potenciómetros en modo solo laptop.
+## Paso 1: Descubrir tus mensajes MIDI reales (sin adivinar)
 
-## Estado actual
+Cada unidad puede tener asignaciones diferentes según la configuración guardada en el KP3. Usa el registro integrado de FL Studio:
 
-- **Carpeta preparada:** `hardware/kp3/midi-maps/` (pendiente de primeros archivos exportados).
-- En el XML heredado de Voicemeeter (`hdmi-lg-tv.v0.1.xml`), los mapeos MIDI están vacíos (`00`).
+1. En FL Studio abre **`Options → Debugging log`**.
+2. Mueve un solo control físico del KP3 (por ejemplo, toca el **XY Pad** horizontalmente).
+3. Observa la línea que aparece en el log: te mostrará el **canal**, el tipo (**Control Change / Note**) y el **número exacto**.
+4. Anota cada resultado en la tabla de abajo.
 
-## Tabla base por completar
+## Paso 2: Enlazar el control a FL Studio (*Link to controller*)
 
-Completa esta tabla conforme verifiques los mensajes MIDI reales de tu unidad con `KP3 Editor` o la ventana *Debug* de FL Studio (`Options → Debugging log`):
+1. En FL Studio, coloca un efecto en el canal **"YouTube IN"** del Mixer (por ejemplo, un filtro como *Fruity Love Philter*, *Fruity Free Filter*, *Delay* o el propio fader de volumen).
+2. Haz **clic derecho** en la perilla o fader que quieras controlar → **`Link to controller...`**.
+3. Asegúrate de que **`Auto detect`** esté marcado.
+4. Toca/mueve el control físico del KP3 (ej. eje X del XY Pad, FX Depth o slider).
+5. La ventana se cerrará automáticamente y el parámetro responderá al movimiento del KP3.
 
-| Control físico KP3 | Canal MIDI | Tipo (CC / Note) | Número CC / Note | Parámetro destino en FL Studio |
+> **Truco para el XY Pad:** como tocar el pad suele enviar **X e Y al mismo tiempo**, si `Auto detect` captura el eje equivocado, desmarca *Auto detect*, elige el **Channel** y el **CC exacto** que anotaste en el *Debugging log*, y pulsa `Accept`.
+
+## Tabla de mapeo (por completar con tus lecturas reales)
+
+> **Nota:** los valores se dejan sin rellenar hasta confirmarlos directamente en tu KP3 con *Debugging log* para no publicar números incorrectos.
+
+| Control físico KP3 | Canal MIDI | Tipo (CC / Note) | Número | Uso sugerido en canal YouTube |
 |---|---|---|---|---|
-| Touch Pad — Eje X | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
-| Touch Pad — Eje Y | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
-| Touch Pad — On/Off | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
-| FX Depth | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
-| Slider | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
-| Hold | *Por confirmar* | CC | *Por confirmar* | *Por asignar* |
+| Touch Pad — Eje X | *Por confirmar* | CC | *Por confirmar* | Cutoff de filtro / Panning |
+| Touch Pad — Eje Y | *Por confirmar* | CC | *Por confirmar* | Resonance / Wet de Delay o Reverb |
+| Touch Pad — On/Off | *Por confirmar* | CC | *Por confirmar* | Bypass / Mute del efecto |
+| FX Depth | *Por confirmar* | CC | *Por confirmar* | Mezcla Wet/Dry global |
+| Slider | *Por confirmar* | CC | *Por confirmar* | Volumen del canal YouTube |
+| Hold | *Por confirmar* | CC | *Por confirmar* | Congelar / activar Loop o Bypass |
 
-## Convención de archivos
+## Paso 3: Guardar tu mapa para otros usuarios
 
-Guarda futuras exportaciones o scripts MIDI de FL Studio dentro de `hardware/kp3/midi-maps/` con nombres claros, por ejemplo:
+Cuando compruebes tu mapeo:
 
-- `kp3_flstudio_cc_map.v1.json`
-- `kp3_editor_midi_config.v1.kpa` (o el formato exportado por KP3 Editor)
+- Guarda tus exportaciones/notas dentro de `hardware/kp3/midi-maps/` (por ejemplo: `kp3_flstudio_cc_map.v1.json`).
+- Actualiza la tabla superior y documenta en `05_FLStudio.md` qué plugins usaste.

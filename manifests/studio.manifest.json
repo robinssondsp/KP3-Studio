@@ -1,6 +1,9 @@
 {
   "schemaVersion": "1.0.0",
   "project": "KP3-Studio",
+  "purpose": "Guía paso a paso para convertir el KORG KAOSS PAD KP3 en controlador MIDI dentro de FL Studio, integrando el audio de YouTube vía Voicemeeter.",
+  "audience": "Usuarios con un KORG KAOSS PAD KP3 que aún no logran mapearlo en FL Studio ni enrutar YouTube en tiempo real.",
+  "scope": "kp3-midi-controller-guide",
   "version": "2.0.0-alpha.1",
   "archiveTag": "v1-archive",
   "mode": "laptop-first",
@@ -23,6 +26,7 @@
   },
   "hardware": {
     "device": "KORG KAOSS PAD KP3",
+    "role": "MIDI Controller (USB MIDI)",
     "connection": "USB MIDI (KP3 Editor verified)",
     "backupPath": "hardware/kp3/backups/KP3_Backup_2026-07-05.kp3.kpa",
     "midiMapsDir": "hardware/kp3/midi-maps"

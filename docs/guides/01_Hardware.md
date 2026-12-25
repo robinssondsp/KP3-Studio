@@ -1,21 +1,27 @@
-# 01 — Hardware
+# 01 — Hardware y requisitos mínimos
 
-## Equipamiento actual (Modo Solo Laptop)
+Para convertir tu **KORG KAOSS PAD KP3** en controlador MIDI de FL Studio **no necesitas interfaz de audio externa ni cables RCA**.
 
-| Componente | Rol | Estado |
-|---|---|---|
-| **Laptop Windows** | Host principal (YouTube, Voicemeeter, FL Studio) | ✅ Base |
-| **Altavoces / auriculares del laptop (Realtek)** | Salida principal de monitoreo | ✅ Base |
-| **KORG KAOSS PAD KP3** | Controlador MIDI (XY Pad / FX / botones) y futura unidad FX externa | 🔄 USB MIDI verificado |
+## Equipo mínimo (Modo Solo Laptop)
 
-## Equipamiento opcional (Escalamiento)
+| Elemento | Para qué sirve |
+|---|---|
+| **Laptop con Windows** | Ejecuta YouTube, Voicemeeter y FL Studio |
+| **KORG KAOSS PAD KP3** | Actúa como superficie de control MIDI (XY Pad, fader, perilla FX Depth, botones) |
+| **Cable USB (tipo A a B)** | Conecta el KP3 al laptop para enviar/recibir MIDI |
+| **Altavoces o auriculares del laptop** | Monitoreo directo del audio procesado (`Realtek`) |
 
-| Componente | Rol | Perfil asociado |
-|---|---|---|
-| **TV LG (HDMI / Intel Display Audio)** | Salida/monitor externo opcional | [`config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml`](../../config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) |
-| **Interfaz de audio externa** | Futuro Send/Return de audio hacia KP3 | Pendiente (v3.0) |
+## Software necesario
 
-## Notas de conexión
+- **Driver KORG USB-MIDI** (para que Windows detecte el KP3).
+- **KORG KP3 Editor** (opcional pero recomendado para respaldo `.kpa` y verificar/editar canal MIDI).
+- **VB-Audio Voicemeeter** (para capturar el audio de YouTube y pasarlo a FL Studio vía Virtual ASIO).
+- **FL Studio** (plantilla de referencia guardada con la versión `25.2.5.5319`).
 
-- Conecta el **KP3 por USB** antes de abrir **KP3 Editor** o **FL Studio** para que Windows enumere correctamente el puerto MIDI.
-- En modo solo laptop no se requieren cables de audio externos para el mapeo MIDI.
+## Opcional: salida por TV LG (HDMI)
+
+Si en algún momento quieres escuchar o proyectar por un **TV LG conectado por HDMI**, puedes conservar y activar el perfil [`config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml`](../../config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml). Para el mapeo inicial en laptop no hace falta.
+
+## Consejo práctico
+
+Conecta el KP3 por USB **antes** de abrir `KP3 Editor` o `FL Studio` para que Windows asigne correctamente el puerto MIDI.

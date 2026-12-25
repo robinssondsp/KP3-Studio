@@ -1,21 +1,28 @@
-# 05 — FL Studio
+# 05 — Configurar FL Studio (Audio YouTube + Entrada MIDI KP3)
 
-## Plantilla maestra
+## Plantilla base incluida
 
-- Archivo actual: [`daw/flstudio/templates/KP3_Master_Template_v0.1.flp`](../../daw/flstudio/templates/KP3_Master_Template_v0.1.flp)
+- Archivo: [`daw/flstudio/templates/KP3_Master_Template_v0.1.flp`](../../daw/flstudio/templates/KP3_Master_Template_v0.1.flp)
 - Versión detectada en cabecera: **FL Studio `25.2.5.5319`** (`FLhd`).
 
-## Configuración recomendada (Solo Laptop)
+## Paso 1: Recibir el audio de YouTube
 
-1. `Options → Audio Settings`:
-   - Device: **Voicemeeter Virtual ASIO**.
-   - Sample rate: **48000 Hz**.
-2. `Options → MIDI Settings`:
-   - Verifica que **KP3** aparezca en *Input* y *Output*, con el mismo **Port** si usas envío bidireccional.
-   - Activa **Enable** en la entrada del KP3.
-3. Evita subir subcarpetas `Backup/` o archivos `.wav` temporales al repositorio (ya están bloqueados en `.gitignore`).
+1. Abre FL Studio y ve a `Options → Audio Settings`.
+2. Selecciona Device: **`Voicemeeter Virtual ASIO`**.
+3. Comprueba Sample rate: **`48000 Hz`**.
+4. Abre el **Mixer**, elige un canal dedicado (por ejemplo, **"YouTube IN"**) y selecciona en su menú desplegable **Input** la entrada estéreo de Voicemeeter Virtual ASIO.
+5. Reproduce un video en YouTube y verifica que el vúmetro de ese canal se mueva en el Mixer.
 
-## Pendiente por documentar
+> Tip: si escuchas eco o señal duplicada, desactiva el envío directo **A1** de VAIO en Voicemeeter y deja que solo FL Studio reproduzca hacia tus altavoces/auriculares.
 
-- Asignación exacta de canales del Mixer (YouTube/VAIO input, monitoreo, master).
-- Efectos/plugins cargados en la plantilla base para garantizar reproducibilidad en otra PC.
+## Paso 2: Habilitar el KP3 como controlador MIDI
+
+1. Asegúrate de que **KP3 Editor esté cerrado**.
+2. Ve a `Options → MIDI Settings`.
+3. En la lista **Input**, busca tu **KP3** (puerto KORG USB-MIDI).
+4. Activa el botón **Enable** (luz verde) y deja *Controller type* en **`(generic controller)`** si vas a mapear manualmente con *Link to controller*.
+5. Si quieres que FL Studio envíe reloj/tempo o feedback al KP3, asigna el mismo **Port** en *Input* y *Output*.
+
+## Siguiente paso
+
+Continúa con **[06 — Mapear el KP3 como controlador MIDI](06_MIDI.md)** para capturar cada control real y enlazarlo a los efectos/mezcla del canal de YouTube.

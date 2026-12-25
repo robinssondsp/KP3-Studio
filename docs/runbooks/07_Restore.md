@@ -1,4 +1,4 @@
-# 07 — Runbook de Restauración y Verificación
+# 07 — Restauración de archivos base y solución de problemas
 
 ## 1. Verificar integridad del repositorio
 
@@ -8,30 +8,26 @@ Desde la raíz de `KP3-Studio` en PowerShell 7:
 ./scripts/verify.ps1
 ```
 
-Este comando comprueba la estructura de carpetas, cabeceras binarias (`KP3F`, `FLhd`), checksums SHA-256, JSON del manifiesto, XML de Voicemeeter (contemplando su tag duplicado), enlaces Markdown y presupuesto de tamaño de imágenes.
+Comprueba cabeceras binarias (`KP3F`, `FLhd`), checksums SHA-256, JSON del manifiesto, XML de Voicemeeter, enlaces Markdown y peso de imágenes.
 
-## 2. Restauración guiada (Dry-Run por defecto)
+## 2. Copiar o restaurar los archivos de referencia (Dry-Run por defecto)
 
 ```powershell
-# Solo muestra qué archivos se copiarían
+# Simular qué archivos se copiarían
 ./scripts/restore.ps1 -TargetDir "$env:USERPROFILE\Documents\KP3-Studio-Restore"
 
-# Ejecuta la copia real de los activos verificados
+# Ejecutar la copia real
 ./scripts/restore.ps1 -TargetDir "$env:USERPROFILE\Documents\KP3-Studio-Restore" -Apply
 ```
 
-## 3. Pasos manuales tras copiar los activos
+## 3. Problemas comunes al mapear KP3 y enrutar YouTube
 
-1. **Windows:** fija **Voicemeeter Input (VAIO)** como reproducción predeterminada a **48000 Hz**.
-2. **Voicemeeter:** carga tu perfil de solo laptop (o `hdmi-lg-tv.v0.1.xml` si usas TV LG).
-3. **FL Studio:** abre `KP3_Master_Template_v0.1.flp`, selecciona **Voicemeeter Virtual ASIO** a **48000 Hz** y habilita el KP3 en *MIDI Settings*.
-4. **KP3:** si necesitas restaurar programas/bancos, usa **KP3 Editor → Send** con `KP3_Backup_2026-07-05.kp3.kpa`.
-
-## 4. Solución rápida de problemas
-
-| Síntoma | Causa probable | Acción |
+| Síntoma | Causa probable | Solución |
 |---|---|---|
-| Sin audio de YouTube en FL Studio | Dispositivo predeterminado incorrecto o mismatch de Hz | Verifica `Voicemeeter Input (VAIO)` y **48000 Hz** en Windows/Voicemeeter/FL Studio. |
-| Error de inicialización ASIO | Control exclusivo activo u otro DAW bloqueando el driver | Cierra apps de audio, desactiva modo exclusivo y reinicia `Audio Engine` en Voicemeeter. |
-| KP3 no aparece en FL Studio | `KP3 Editor` abierto o cable USB desconectado | Cierra `KP3 Editor`, reconecta USB y pulsa `Refresh device list` en FL Studio. |
-| Fallo en checksums | Un archivo `.flp`, `.kpa` o `.xml` fue editado intencionalmente | Confirma el cambio y ejecuta `./scripts/verify.ps1 -UpdateChecksums`. |
+| FL Studio no detecta el KP3 | `KP3 Editor` abierto o USB desconectado | Cierra `KP3 Editor`, reconecta el USB y pulsa `Refresh device list` en `MIDI Settings`. |
+| El KP3 aparece pero no mueve controles | Falta activar *Enable* o no está enlazado | Activa **Enable** en `MIDI Settings` y revisa la entrada en `Options → Debugging log`. |
+| `Link to controller` enlaza el eje equivocado del XY Pad | X e Y se envían simultáneamente al tocar | Desmarca *Auto detect* y escribe manualmente el **CC** y **Channel** leídos en `Debugging log`. |
+| No llega audio de YouTube al Mixer | Dispositivo predeterminado o mismatch de Hz | Selecciona `Voicemeeter Input (VAIO)` y verifica **48000 Hz** en Windows, Voicemeeter y FL Studio. |
+| Se escucha eco / audio duplicado | Monitoreo activo en Voicemeeter y FL Studio a la vez | Desactiva **A1** en la tira VAIO de Voicemeeter cuando monitorees desde FL Studio. |
+| Error al inicializar `Voicemeeter Virtual ASIO` | Control exclusivo activo en Windows | Desactiva el control exclusivo y reinicia `Menu → Restart Audio Engine` en Voicemeeter. |
+| Fallo en checksums de `verify.ps1` | Actualizaste `.flp`, `.kpa` o `.xml` | Si el cambio es intencional, ejecuta `./scripts/verify.ps1 -UpdateChecksums`. |

@@ -1,31 +1,45 @@
-# Arquitectura de Audio — KP3-Studio v2
+# Arquitectura — KP3 como Controlador MIDI + Canal YouTube
 
-## Flujo principal (Solo Laptop + KP3 MIDI)
+## Separación de rutas: Audio vs Control MIDI
+
+La clave para usar el **KORG KAOSS PAD KP3** como controlador en un **solo laptop** sin interfaz de audio externa es separar claramente dos caminos:
 
 ```mermaid
 flowchart LR
-    WIN["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)<br/>48 kHz"]
-    VAIO --> ASIO["Voicemeeter Virtual ASIO"]
-    ASIO --> FL["FL Studio 25.2<br/>Mixer & Routing"]
-    FL --> OUT["Altavoces / Auriculares<br/>del Laptop (Realtek)"]
+    subgraph Audio["Ruta de audio (48 kHz)"]
+        YT["Windows / YouTube"] --> VAIO["Voicemeeter Input (VAIO)"]
+        VAIO --> ASIO["Voicemeeter Virtual ASIO"]
+        ASIO --> MIX["FL Studio 25.2 (Mixer)"]
+        MIX --> OUT["Altavoces / Auriculares del Laptop"]
+        OUT -.->|"Opcional (HDMI)"| TV["TV LG (Intel Display Audio)"]
+    end
 
-    KP3["KORG KAOSS PAD KP3<br/>(USB MIDI)"] <-->|"MIDI CC / XY Pad / Sync"| FL
-
-    OUT -.->|"Perfil opcional (HDMI)"| TV["TV LG<br/>(Intel Display Audio)"]
+    subgraph Control["Ruta de control MIDI (USB)"]
+        KP3["KORG KAOSS PAD KP3"] -->|"USB MIDI (XY Pad / botones / fader)"| MIDI["FL Studio MIDI Settings<br/>& Link to Controller"]
+        MIDI --> MIX
+    end
 ```
 
-## Decisiones de diseño
+### 1. Ruta de audio (YouTube → FL Studio)
+- El navegador (YouTube) envía su audio al dispositivo predeterminado de Windows: **Voicemeeter Input (VAIO)**.
+- **Voicemeeter Virtual ASIO** transporta ese audio hacia una entrada del **Mixer de FL Studio**.
+- FL Studio procesa y reproduce la salida hacia los altavoces/auriculares del laptop (**Realtek**).
+- **Opción escalable:** si en algún momento conectas un monitor/TV **LG por HDMI**, puedes usar el perfil alternativo [`hdmi-lg-tv.v0.1.xml`](../../config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml) sin cambiar el resto del flujo.
 
-1. **Laptop-first:** el entorno base no depende de monitores externos ni cables adicionales; todo el flujo funciona de forma autónoma con YouTube, FL Studio y el KP3 vía USB MIDI.
-2. **Escalabilidad a TV LG:** la salida externa queda aislada como perfil alternativo en [`config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml`](../../config/voicemeeter/profiles/hdmi-lg-tv.v0.1.xml), sin afectar la operación portátil.
-3. **Frecuencia única de 48 kHz:** estándar transversal entre Windows, Voicemeeter y FL Studio.
-4. **Diagramas como código:** reemplazar PNGs de arquitectura por Mermaid evita inflar el repositorio y permite diff textual en cada PR.
+### 2. Ruta de control MIDI (KP3 → FL Studio)
+- El **KP3** se conecta únicamente por **USB** al laptop (no requiere cables RCA/TRS para controlar FL Studio).
+- Windows lo reconoce mediante el driver **KORG USB-MIDI**.
+- **FL Studio** recibe los mensajes MIDI (CC/Note) del KP3 y los enlaza a perillas, filtros, volúmenes o plugins con **Link to controller**.
 
-## Evolución prevista
+## Alcance explícito
 
-| Etapa | Alcance |
+- **Incluido:** guía paso a paso, checklist de 48 kHz, respaldo de referencia `.kpa`/`.flp`/`.xml`, plantilla de mapeo MIDI y scripts de verificación de integridad.
+- **Fuera de alcance por ahora:** infraestructura de estudio de grabación, hardware externo adicional o Send/Return de audio analógico hacia el KP3.
+
+## Evolución natural de la guía
+
+| Etapa | Enfoque |
 |---|---|
-| **v2.0 (Base actual)** | Repo limpio, laptop-first (YouTube → Voicemeeter → FL Studio), backup KP3 verificado, scripts de integridad y CI. |
-| **v2.x (MIDI KP3)** | Mapeo real de XY Pad, FX Program y botones en `hardware/kp3/midi-maps/` + actualización de la plantilla `.flp`. |
-| **v3.0 (Send/Return audio)** | Procesamiento de audio externo por hardware con KORG KP3 y grabación dentro de FL Studio. |
-| **v4.0 (Automatización total)** | Exportación/restauración desatendida y opción multi-salida (laptop / TV LG / interfaz externa). |
+| **v2.0 (Base actual)** | Repositorio reenfocado, limpio y verificado: ruta YouTube → FL Studio + esqueleto de guía KP3 controlador. |
+| **v2.x (Mapeo documentado)** | Tabla completa de mensajes CC reales del KP3, ejemplos de efectos/mixer enlazados y archivos en `hardware/kp3/midi-maps/`. |
+| **v2.y (Perfiles)** | Perfil exportado `laptop-default.xml` junto al opcional `hdmi-lg-tv.v0.1.xml`. |

@@ -1,6 +1,6 @@
 # Guía de contribución — KP3-Studio
 
-Gracias por mantener este estudio documentado, reproducible y limpio.
+Gracias por mantener esta guía clara, documentada y reproducible para otros usuarios del **KORG KAOSS PAD KP3**.
 
 ## Convención de ramas
 
