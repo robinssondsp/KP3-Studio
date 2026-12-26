@@ -16,7 +16,7 @@
 | **Voicemeeter `A2` (Salida Bluetooth)** | **`MME`**: `Headphones (P47)` *(para no oír el laptop, bajar Realtek a `0` en `mmsys.cpl`)* | ✅ Verificado (`API: Bus[1].Device.mme`) |
 | **FL Studio Audio Device** | `Voicemeeter Virtual ASIO` — **`Status: Open at 48000Hz, Float32LSB, 4x2 outputs, 4x2 inputs available`** | ✅ Verificado |
 | **FL Studio Latencia reportada** | `input: 512smp, output: 1536smp, output + plugins: 1536smp (32ms)` | ✅ Verificado |
-| **FL Studio Mixer** | Canal `Insert 1` (`Youtube in`) recibiendo señal de Voicemeeter | ✅ Verificado |
+| **FL Studio Mixer** | Canal `Insert 1` (`VM-VAIO 1 - VM-VAIO 2`) con `Hardcore` / `Effector` recibiendo señal y enviando al `Master` | ✅ Verificado |
 | **KP3 ↔ KP3 Editor** | `RECEIVE` / `TRANSMIT` sincronizados (`EXT.CTRL` / `Pattern 1`) | ✅ Verificado |
 | **KP3 → FL Studio MIDI** | Reconocido como controlador MIDI en FL Studio | ✅ Verificado |
 
@@ -54,6 +54,14 @@
 ### 7. YouTube no cambia de salida inmediatamente
 - **Síntoma:** tras cambiar el dispositivo de salida en Windows, el video sigue sin mandar señal.
 - **Solución:** recargar la pestaña de YouTube (`F5`) para que el navegador abra el nuevo dispositivo.
+
+### 8. Auriculares Bluetooth dejan de sonar tras apagarlos y reconectarlos (aunque las barras siguen moviéndose)
+- **Síntoma:** todo el flujo funciona (`Stereo Input 1`, FL Studio `Insert 1`/`Master`, `MAIN OUT A` y `VIRTUAL OUT B` marcan señal en verde), pero tras apagar y volver a encender los auriculares Bluetooth (**`Headphones (P47)`**) ya no se escucha nada.
+- **Causa:** al desconectarse y reconectarse el Bluetooth, Windows recrea el dispositivo de audio y **Voicemeeter conserva el enlace anterior** hasta reiniciar su motor.
+- **Solución verificada:** en Voicemeeter ejecutar **`Menu → Restart Audio Engine`** (si no basta, volver a seleccionar `MME: Headphones (P47)` en `A2`).
+
+### Nota práctica de ganancia (evitar distorsión)
+- Mantener el fader de **`Stereo Input 1`** en **`0.0 dB`** (doble clic sobre el fader en Voicemeeter). En pruebas reales, subirlo a **`+6.6 dB`** llevó el `Master` de FL Studio al rojo (`-0.0 dB`) al pasar por plugins como `Hardcore` y `Effector`.
 
 ---
 

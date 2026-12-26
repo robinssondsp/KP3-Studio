@@ -18,7 +18,7 @@
 
 1. Pulsa **`F9`** para abrir el **Mixer**.
 2. Selecciona **`Insert 1`** (renómbralo a **`Youtube in`**).
-3. Arriba a la derecha, en el selector **Input**, elige la entrada estéreo de **`Voicemeeter Virtual ASIO`**.
+3. Arriba a la derecha, en el selector **Input**, elige **`VM-VAIO 1 - VM-VAIO 2`** (entrada estéreo de **`Voicemeeter Virtual ASIO`**).
 4. Reproduce un video en YouTube *(recarga la pestaña con `F5` si acabas de cambiar la salida de Windows)* y verifica que el vúmetro de `Youtube in` se mueva.
 
 ## Paso 3: Habilitar el KP3 como controlador MIDI
